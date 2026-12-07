@@ -1,0 +1,6 @@
+# file	rate	channels	ffprobe duration (ms)	title	artist
+cbr44.mp3	44100	2	3030	Tonalité 1 kHz	BackSound
+vbr44.mp3	44100	2	4049	日本の歌	Été
+mono22.mp3	22050	1	2064		
+s48.mp3	48000	2	2040	Ελληνικά	Ünïcödé
+junk.mp3	44100	2	3030		
