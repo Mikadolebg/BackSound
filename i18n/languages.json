@@ -1,0 +1,17 @@
+[
+  {"code": "en", "name": "English", "sony": [1, 18]},
+  {"code": "fr", "name": "Français", "sony": [2, 22]},
+  {"code": "de", "name": "Deutsch", "sony": [4]},
+  {"code": "nl", "name": "Nederlands", "sony": [6]},
+  {"code": "es", "name": "Español", "sony": [3, 20]},
+  {"code": "it", "name": "Italiano", "sony": [5]},
+  {"code": "pt", "name": "Português", "sony": [7, 17]},
+  {"code": "pl", "name": "Polski", "sony": [16]},
+  {"code": "tr", "name": "Türkçe", "sony": [19]},
+  {"code": "ru", "name": "Русский", "sony": [8]},
+  {"code": "zh-Hans", "name": "简体中文", "sony": [11]},
+  {"code": "zh-Hant", "name": "繁體中文", "sony": [10]},
+  {"code": "ja", "name": "日本語", "sony": [0]},
+  {"code": "ko", "name": "한국어", "sony": [9]},
+  {"code": "ar", "name": "العربية", "sony": [21], "rtl": true}
+]
