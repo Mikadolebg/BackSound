@@ -1,0 +1,12 @@
+diff -ur a/Makefile b/Makefile
+--- a/Makefile	2021-07-04 19:43:00.116549560 +0300
++++ b/Makefile	2021-07-04 19:43:30.802321340 +0300
+@@ -98,7 +98,7 @@
+ 	sed -f $(srcdir)/tools/mkalltypes.sed $(srcdir)/arch/$(ARCH)/bits/alltypes.h.in $(srcdir)/include/alltypes.h.in > $@
+ 
+ obj/include/bits/syscall.h: $(srcdir)/arch/$(ARCH)/bits/syscall.h.in
+-	cp $< $@
++	cat < $< > $@
+ 	sed -n -e s/__NR_/SYS_/p < $< >> $@
+ 
+ obj/src/internal/version.h: $(wildcard $(srcdir)/VERSION $(srcdir)/.git)

@@ -1,0 +1,23 @@
+# The build runs on Linux (WSL): scripts, Makefiles and sources keep LF
+# line endings even in a Windows checkout with core.autocrlf=true.
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# Headers are C, which GitHub's language statistics cannot always tell
+# from C++.
+*.h linguist-language=C
+
+*.mp3 binary
+*.mp2 binary
+*.aac binary
+*.m4a binary
+*.flac binary
+*.ogg binary
+*.oga binary
+*.opus binary
+*.wav binary
+*.png binary
+*.otf binary
+*.pkg binary
+*.prx binary
+*.sprx binary
