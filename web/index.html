@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1430">
+<title>BackSound</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 2 2'%3E%3Ccircle r='1' fill='%233d8bff'/%3E%3Cpath d='M-.271-.468L.564 0-.271.468z' fill='%23f2f5fb'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b1430;
+  --bg-deep: #060b18;
+  --card: #15234a;
+  --card-hi: #1c2d5c;
+  --line: #2a3b6b;
+  --text: #f2f5fb;
+  --text-2: #9fb0d3;
+  --accent: #3d8bff;
+  --accent-hi: #5c9dff;
+  --good: #3ccb7f;
+  --error: #ff6b6b;
+  --radius: 16px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%) fixed;
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button {
+  border: 0;
+  background: var(--card-hi);
+  border-radius: 12px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:hover { background: var(--line); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent-hi); outline-offset: 2px; }
+svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* The app's icon: the play disc and its two waves. */
+.logo { width: 56px; height: 56px; flex: none; }
+.logo .wave { fill: none; stroke: var(--accent); stroke-width: .048; }
+h1 { font-size: 1.35rem; margin: 0; line-height: 1.2; }
+.tagline { margin: 0; color: var(--text-2); font-size: .9rem; }
+.link { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: .9rem; white-space: nowrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--error); }
+.link.on .dot { background: var(--good); }
+.grid { display: grid; gap: 16px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; min-width: 0; }
+.eyebrow { margin: 0 0 4px; color: var(--text-2); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.now h2 { margin: 0; font-size: 1.3rem; line-height: 1.3; overflow-wrap: anywhere; }
+.sub { margin: 4px 0 0; color: var(--text-2); overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+.time { display: flex; align-items: center; gap: 12px; margin: 20px 0 8px; font-variant-numeric: tabular-nums; color: var(--text-2); font-size: .9rem; }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 28px; background: transparent; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%)); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--text); margin-top: -7px; }
+input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--text); }
+input[type=range]:disabled { opacity: .4; }
+/* Media controls and sliders keep reading left to right in Arabic too. */
+.controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 4px; direction: ltr; }
+.time, input[type=range] { direction: ltr; }
+.controls .jump { font-variant-numeric: tabular-nums; font-weight: 600; padding: 0 10px; }
+.controls .main { width: 72px; height: 72px; border-radius: 50%; background: var(--accent); padding: 0; }
+.controls .main:hover { background: var(--accent-hi); }
+.controls .main svg { width: 32px; height: 32px; }
+.settings { display: grid; gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.volume { display: flex; align-items: center; gap: 12px; }
+.volume output { min-width: 3.5em; text-align: end; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.field-label { color: var(--text-2); font-size: .9rem; margin: 0 0 8px; }
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg-deep); border-radius: 12px; padding: 4px; }
+.segmented button { background: transparent; min-height: 40px; padding: 0 8px; }
+.segmented button[aria-checked=true] { background: var(--accent); }
+.stop { width: 100%; }
+.error { margin: 16px 0 0; color: var(--error); }
+/* Columns that never grow past the card: a microphone's long name would
+   otherwise widen the panel beyond it. */
+.mic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--line); }
+.mic-head {
+  width: 100%; min-height: 44px; padding: 0; background: transparent; border-radius: 8px;
+  justify-content: flex-start; text-align: start;
+}
+.mic-head:hover { background: transparent; }
+.mic-head .field-label { margin: 0; flex: none; }
+.mic-brief { flex: 1; min-width: 0; color: var(--text-2); font-size: .85rem; text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mic-head .chevron { width: 20px; height: 20px; color: var(--text-2); transition: transform .15s; }
+.mic-head[aria-expanded=false] .chevron { transform: rotate(-90deg); }
+[dir=rtl] .mic-head[aria-expanded=false] .chevron { transform: rotate(90deg); }
+.mic-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mic .sub { margin: 0; }
+.mic a { color: var(--accent-hi); }
+.mic-capture { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mic-row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.mic-row button { flex: 1 1 auto; }
+.mic select {
+  flex: 1 1 200px; min-width: 0; min-height: 48px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--bg-deep); color: var(--text); padding: 0 12px; font: inherit;
+}
+.meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter div { height: 100%; width: 0; background: var(--good); }
+.lib-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.lib-head h2 { margin: 0; font-size: 1.15rem; }
+.lib-actions { display: flex; gap: 8px; }
+.add { background: var(--accent); }
+.add:hover { background: var(--accent-hi); }
+.add-hint { margin: -4px 0 12px; color: var(--text-2); font-size: .85rem; }
+/* Only where files can be dragged. */
+@media (hover: none) { .add-hint { display: none; } }
+/* Files on their way to the console. */
+.uploads { display: grid; gap: 8px; margin-bottom: 12px; }
+.uploads li + li { border-top: 0; }
+.up {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
+  padding: 8px 4px 10px 12px; border-radius: 12px; background: var(--bg-deep);
+}
+.up-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-x { min-height: 40px; min-width: 40px; padding: 0; background: transparent; color: var(--text-2); }
+.up-x svg { width: 20px; height: 20px; }
+.up progress {
+  grid-column: 1 / -1; width: calc(100% - 8px); height: 6px; border: 0; border-radius: 3px;
+  -webkit-appearance: none; appearance: none; background: var(--line); overflow: hidden;
+}
+.up progress::-webkit-progress-bar { background: var(--line); }
+.up progress::-webkit-progress-value { background: var(--accent); }
+.up progress::-moz-progress-bar { background: var(--accent); }
+.up-state { grid-column: 1 / -1; color: var(--text-2); font-size: .85rem; }
+.up[data-state=done] .up-state { color: var(--good); }
+.up[data-state=failed] .up-state { color: var(--error); }
+/* Shown while files are dragged over the page. */
+.drop {
+  position: fixed; inset: 0; z-index: 10; padding: 16px; pointer-events: none;
+  background: rgba(6, 11, 24, .85);
+}
+.drop > div {
+  height: 100%; border: 3px dashed var(--accent); border-radius: var(--radius);
+  display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px;
+  text-align: center; font-size: 1.25rem;
+}
+.drop svg { width: 64px; height: 64px; color: var(--accent); }
+.drop p { margin: 0; }
+.count { color: var(--text-2); font-weight: 400; font-size: .95rem; }
+.search {
+  width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--bg-deep); padding: 0 16px; margin-bottom: 8px;
+}
+.search::placeholder { color: var(--text-2); }
+ul { list-style: none; margin: 0; padding: 0; }
+li + li { border-top: 1px solid var(--line); }
+.file {
+  width: 100%; background: transparent; border-radius: 10px; padding: 12px 8px; min-height: 60px;
+  display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; text-align: start;
+}
+.file:hover { background: var(--card-hi); }
+.file .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file .s { display: block; color: var(--text-2); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file .d { color: var(--text-2); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: end; }
+.file .usb { display: inline-block; margin-inline-start: 6px; padding: 0 6px; border-radius: 6px; background: var(--line); font-size: .7rem; vertical-align: 2px; }
+.file .mark svg { width: 18px; height: 18px; color: var(--accent); }
+.file[aria-current=true] .t { color: var(--accent-hi); }
+.empty { color: var(--text-2); margin: 16px 4px; }
+@media (min-width: 900px) {
+  .grid { grid-template-columns: minmax(340px, 420px) 1fr; align-items: start; }
+  .now { position: sticky; top: 16px; }
+}
+@media (max-width: 420px) {
+  .controls { gap: 6px; }
+  .controls .jump { padding: 0 6px; }
+  .tagline { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color .15s; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="-1.6 -1.6 3.2 3.2" aria-hidden="true">
+        <circle class="wave" r="1.55" stroke-opacity=".16"/>
+        <circle class="wave" r="1.3" stroke-opacity=".27"/>
+        <circle r="1" fill="#3d8bff"/>
+        <path d="M-.271-.468L.564 0-.271.468z" fill="#f2f5fb"/>
+      </svg>
+      <div>
+        <h1>BackSound</h1>
+        <p class="tagline" data-i18n="page.tagline"></p>
+      </div>
+    </div>
+    <span class="link" id="link" role="status"><span class="dot" aria-hidden="true"></span><span id="link-text" data-i18n="page.connecting"></span></span>
+  </header>
+
+  <div class="grid">
+    <section class="card now" aria-labelledby="now-title">
+      <p class="eyebrow" id="now-state"></p>
+      <h2 id="now-title"></h2>
+      <p class="sub" id="now-sub"></p>
+
+      <!-- Shown only while a file is loaded: nothing here applies before. -->
+      <div id="transport" hidden>
+        <div class="time">
+          <span id="pos">0:00</span>
+          <input type="range" id="seek" min="0" max="1000" value="0" data-i18n-label="page.position">
+          <span id="dur">0:00</span>
+        </div>
+
+        <div class="controls">
+          <button id="prev" data-i18n-label="page.previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+          <button id="back" class="jump">−10</button>
+          <button id="toggle" class="main"><svg viewBox="0 0 24 24" id="toggle-icon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+          <button id="fwd" class="jump">+10</button>
+          <button id="next" data-i18n-label="page.next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+        </div>
+      </div>
+
+      <p class="error" id="error" role="alert" hidden></p>
+
+      <div class="settings">
+        <div>
+          <p class="field-label" id="volume-label" data-i18n="page.volume"></p>
+          <div class="volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+            <input type="range" id="volume" min="0" max="100" step="5" value="70" aria-labelledby="volume-label">
+            <output id="volume-out" for="volume"></output>
+          </div>
+        </div>
+        <div>
+          <p class="field-label" id="repeat-label" data-i18n="page.repeat"></p>
+          <div class="segmented" role="radiogroup" aria-labelledby="repeat-label">
+            <button role="radio" data-repeat="0" aria-checked="true" data-i18n="page.repeat_off"></button>
+            <button role="radio" data-repeat="1" aria-checked="false" data-i18n="page.repeat_track"></button>
+            <button role="radio" data-repeat="2" aria-checked="false" data-i18n="page.repeat_folder"></button>
+          </div>
+        </div>
+        <button id="stop" class="stop" hidden data-i18n="page.stop"></button>
+      </div>
+
+      <!-- The microphone of this computer, heard on the console: shown while
+           its setting is on in the app. Browsers give a microphone to secure
+           pages only. -->
+      <div class="mic" id="mic" hidden>
+        <!-- Folds; folded, its state stays on the heading. -->
+        <button class="mic-head" id="mic-toggle" aria-expanded="true" aria-controls="mic-body">
+          <span class="field-label" data-i18n="page.mic"></span>
+          <span class="mic-brief" id="mic-brief" hidden></span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+        </button>
+        <div class="mic-body" id="mic-body">
+          <p class="sub" id="mic-insecure" hidden><span id="mic-insecure-before"></span><a id="mic-secure-link" href="/" data-i18n="page.mic_open"></a><span id="mic-insecure-after"></span></p>
+          <div id="mic-capture" class="mic-capture" hidden>
+            <div class="mic-row">
+              <select id="mic-device" data-i18n-label="page.mic_device"></select>
+              <button id="mic-send"></button>
+            </div>
+            <div class="meter" aria-hidden="true"><div id="mic-meter"></div></div>
+          </div>
+          <p class="sub" id="mic-state" role="status"></p>
+          <div class="volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>
+            <input type="range" id="mic-volume" min="0" max="100" step="5" value="100" data-i18n-label="page.mic_volume">
+            <output id="mic-volume-out" for="mic-volume"></output>
+          </div>
+          <button id="mic-mute" class="stop"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="lib-title">
+      <div class="lib-head">
+        <h2 id="lib-title"><span data-i18n="page.files"></span> <span class="count" id="count"></span></h2>
+        <div class="lib-actions">
+          <button id="refresh" data-i18n="page.rescan"></button>
+          <button id="add" class="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg><span data-i18n="page.add"></span></button>
+        </div>
+      </div>
+      <!-- Audio files picked here or dropped on the page go to the console's
+           /data/BackSound, where the app sees them appear. -->
+      <input type="file" id="pick" multiple accept=".mp3,.mp2,.aac,.m4a,.flac,.ogg,.oga,.opus,.wav,audio/*" hidden>
+      <p class="add-hint" data-i18n="page.add_hint"></p>
+      <ul class="uploads" id="uploads" hidden data-i18n-label="page.uploads"></ul>
+      <input type="search" class="search" id="filter" data-i18n-placeholder="page.search" data-i18n-label="page.search_label">
+      <ul id="list"></ul>
+      <p class="empty" id="empty" hidden data-i18n="page.empty"></p>
+    </section>
+  </div>
+</div>
+
+<div class="drop" id="drop" hidden>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+    <p data-i18n="page.drop"></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+const ICON_PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+const ERRORS = {
+  1: "page.error_open",
+  2: "page.error_format",
+  3: "page.error_read",
+  4: "page.error_decoder",
+  5: "page.error_audio_out",
+};
+
+// The page's texts by key ("page.playing"), in the language the app shows,
+// English where that language lacks one (i18n/): the console writes them
+// in place of the mark below as it sends the page, and gives them again
+// (/api/strings) when the language changes.
+let strings = /*BACKSOUND_TEXTS*/null;
+const CONVERSION = /%(%|[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|z|j|t|L)?[diouxXcsfeEgGp])/g;
+
+function template(key) {
+  return (strings && strings.texts[key]) || key;
+}
+
+// A text with its arguments in place of its printf conversions.
+function t(key, ...args) {
+  let i = 0;
+  return template(key).replace(CONVERSION, (m) => (m === "%%" ? "%" : String(args[i++])));
+}
+
+// An element whose text follows the language.
+function say(element, key) {
+  element.dataset.i18n = key;
+  element.textContent = t(key);
+}
+
+function translatePage() {
+  document.documentElement.lang = strings ? strings.lang : "en";
+  document.documentElement.dir = strings && strings.rtl ? "rtl" : "ltr";
+  for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = t(e.dataset.i18n);
+  for (const e of document.querySelectorAll("[data-i18n-label]")) e.setAttribute("aria-label", t(e.dataset.i18nLabel));
+  for (const e of document.querySelectorAll("[data-i18n-placeholder]")) e.placeholder = t(e.dataset.i18nPlaceholder);
+  // The link sits in the middle of its sentence.
+  const [before, after = ""] = template("page.mic_insecure").split("%s");
+  $("mic-insecure-before").textContent = before.replaceAll("%%", "%");
+  $("mic-insecure-after").textContent = after.replaceAll("%%", "%");
+  uploads.forEach(paintUpload);
+}
+
+// One fetch at a time; after a failure the next status tries again.
+let stringsLoading = false;
+async function loadStrings() {
+  if (stringsLoading) return;
+  stringsLoading = true;
+  let loaded = false;
+  try {
+    const r = await fetch("/api/strings");
+    if (r.ok) {
+      strings = await r.json();
+      loaded = true;
+      translatePage();
+      renderList();
+      renderStatus();
+      listDevicesIfSecure();
+    }
+  } catch (e) { /* the connection state says it */ }
+  stringsLoading = false;
+  // The language changed again while these were on their way.
+  if (loaded && status && status.lang !== strings.lang) loadStrings();
+}
+
+let status = null;        // last status from the console
+let statusAt = 0;         // when it arrived (performance.now())
+let library = { version: 0, tracks: [] };
+let seeking = false;      // the position slider is being moved
+let volumeHeld = false;   // the volume slider is being moved
+let volumeTimer = 0;
+
+// The microphone of this device, sent to the console over a WebSocket in
+// blocks of 20 ms of 48 kHz stereo 16-bit PCM. Blocks the network has not
+// taken yet beyond 250 ms are dropped: the delay never grows.
+const MIC_MAX_QUEUED = 48000;
+// message: the key of what last ended the sending, and its arguments.
+const mic = { ws: null, ctx: null, stream: null, starting: false, running: false, level: 0, message: [] };
+let micVolumeHeld = false;
+// The panel folds; the choice is kept in this browser.
+const MIC_FOLD_KEY = "backsound.mic";
+let micOpen = true;
+try { micOpen = localStorage.getItem(MIC_FOLD_KEY) !== "closed"; } catch (e) { /* storage refused */ }
+let micVolumeTimer = 0;
+const MIC_WORKLET = `
+class Capture extends AudioWorkletProcessor {
+  constructor() { super(); this.block = new Int16Array(1920); this.n = 0; this.peak = 0; }
+  process(inputs) {
+    const ch = inputs[0];
+    if (!ch.length) return true;
+    const l = ch[0], r = ch[1] || ch[0];
+    for (let i = 0; i < l.length; i++) {
+      const a = Math.max(-1, Math.min(1, l[i])), b = Math.max(-1, Math.min(1, r[i]));
+      this.peak = Math.max(this.peak, Math.abs(a), Math.abs(b));
+      this.block[this.n++] = a * 32767;
+      this.block[this.n++] = b * 32767;
+      if (this.n === this.block.length) {
+        this.port.postMessage({ pcm: this.block.buffer, peak: this.peak }, [this.block.buffer]);
+        this.block = new Int16Array(1920);
+        this.n = 0;
+        this.peak = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("backsound-capture", Capture);`;
+
+function fmt(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const mm = h ? String(m).padStart(2, "0") : String(m);
+  return (h ? h + ":" : "") + mm + ":" + String(r).padStart(2, "0");
+}
+
+function fill(input) {
+  const v = (input.value - input.min) / (input.max - input.min) * 100;
+  input.style.setProperty("--fill", v + "%");
+}
+
+async function post(name, query) {
+  const r = await fetch("/api/" + name + (query ? "?" + query : ""), {
+    method: "POST",
+    headers: { "X-BackSound": "1" },
+  });
+  return r.status;
+}
+
+function loaded() {
+  return status && status.state !== "stopped" && status.path;
+}
+
+function position() {
+  if (!status) return 0;
+  let p = status.position_ms;
+  if (status.state === "playing") p += performance.now() - statusAt;
+  return status.duration_ms ? Math.min(p, status.duration_ms) : p;
+}
+
+// The jumps back and forward, as set in the app: seconds, or m:ss.
+function jumpSeconds(forward) {
+  const s = status && (forward ? status.seek_forward_s : status.seek_back_s);
+  return s > 0 ? s : 10;
+}
+
+function renderJumps() {
+  for (const [id, forward] of [["back", false], ["fwd", true]]) {
+    const s = jumpSeconds(forward);
+    $(id).textContent = (forward ? "+" : "−") + (s < 60 ? String(s) : fmt(s * 1000));
+    $(id).setAttribute("aria-label", t(forward ? "page.forward_s" : "page.back_s", s));
+  }
+}
+
+function trackOf(path) {
+  return library.tracks.findIndex((t) => t.p === path);
+}
+
+function renderTime() {
+  const dur = status ? status.duration_ms : 0;
+  const pos = position();
+  if (!seeking) {
+    $("pos").textContent = fmt(pos);
+    $("seek").value = dur ? Math.round(pos / dur * 1000) : 0;
+    fill($("seek"));
+  }
+  $("dur").textContent = fmt(dur);
+}
+
+function renderStatus() {
+  const on = loaded();
+  const playing = on && status.state === "playing";
+  $("now-state").textContent = t(!on ? "page.nothing" : playing ? "page.playing" : "page.paused");
+  if (on) {
+    const i = trackOf(status.path);
+    const name = status.path.split("/").pop().replace(/\.[^.]+$/, "");
+    $("now-title").textContent = i >= 0 ? library.tracks[i].t : name;
+    $("now-sub").textContent = i >= 0 ? library.tracks[i].s : "";
+  } else {
+    $("now-title").textContent = t("page.pick");
+    $("now-sub").textContent = t("page.pick_sub");
+  }
+  $("transport").hidden = !on;
+  $("stop").hidden = !on;
+  $("toggle-icon").innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  $("toggle").setAttribute("aria-label", t(playing ? "page.pause" : "page.resume"));
+  $("seek").disabled = !on || !status.duration_ms;
+  renderJumps();
+  if (!volumeHeld) {
+    const v = status ? status.volume : Number($("volume").value);
+    $("volume").value = v;
+    $("volume-out").textContent = t("page.percent", v);
+    fill($("volume"));
+  }
+  if (status) {
+    for (const b of document.querySelectorAll("[data-repeat]"))
+      b.setAttribute("aria-checked", String(Number(b.dataset.repeat) === status.repeat));
+  }
+  const err = status && ERRORS[status.error_site] ? t(ERRORS[status.error_site]) : "";
+  $("error").hidden = !err;
+  $("error").textContent = err;
+  renderTime();
+  markCurrent();
+  renderMic();
+  if (playing) animate();
+}
+
+function renderMic() {
+  const on = !!(status && status.mic_enabled);
+  $("mic").hidden = !on;
+  if (!on) {
+    if (mic.running || mic.starting) micStop();
+    return;
+  }
+  const secure = window.isSecureContext && !!navigator.mediaDevices;
+  $("mic-insecure").hidden = secure;
+  $("mic-capture").hidden = !secure;
+  if (!secure) $("mic-secure-link").href = "https://" + location.host + "/";
+  $("mic-send").textContent = t(mic.running ? "page.mic_stop" : mic.starting ? "page.connecting" : "page.mic_send");
+  $("mic-send").disabled = mic.starting;
+  let state;
+  if (mic.message.length) state = t(...mic.message);
+  else if (mic.running) state = t(status.mic_muted ? "page.mic_sent_muted" : "page.mic_sent");
+  else if (status.mic_live) state = t("page.mic_other");
+  else state = t("page.mic_none");
+  $("mic-state").textContent = state;
+  $("mic-brief").textContent = state;
+  $("mic-mute").textContent = t(status.mic_muted ? "page.mic_unmute" : "page.mic_mute");
+  if (!micVolumeHeld) {
+    $("mic-volume").value = status.mic_volume;
+    $("mic-volume-out").textContent = t("page.percent", status.mic_volume);
+    fill($("mic-volume"));
+  }
+}
+
+function listDevicesIfSecure() {
+  if (navigator.mediaDevices && window.isSecureContext) listDevices();
+}
+
+// The microphones of this device; their names come once access is given.
+async function listDevices() {
+  const select = $("mic-device");
+  const chosen = select.value;
+  const inputs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+  select.textContent = "";
+  select.append(new Option(t("page.mic_default"), ""));
+  inputs.forEach((d, i) => {
+    if (d.deviceId && d.deviceId !== "default") select.append(new Option(d.label || t("page.mic_numbered", i + 1), d.deviceId));
+  });
+  select.value = [...select.options].some((o) => o.value === chosen) ? chosen : "";
+}
+
+async function micStart() {
+  if (mic.running || mic.starting) return;
+  mic.starting = true;
+  mic.message = [];
+  renderMic();
+  try {
+    const id = $("mic-device").value;
+    // Sent as it is: echo cancellation, noise suppression and gain control
+    // would alter what another program routes into this microphone.
+    mic.stream = await navigator.mediaDevices.getUserMedia({ audio: {
+      deviceId: id ? { exact: id } : undefined,
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+      channelCount: { ideal: 2 }, sampleRate: { ideal: 48000 },
+    } });
+    listDevices();
+    mic.ctx = new AudioContext({ sampleRate: 48000, latencyHint: "interactive" });
+    const url = URL.createObjectURL(new Blob([MIC_WORKLET], { type: "text/javascript" }));
+    await mic.ctx.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    const node = new AudioWorkletNode(mic.ctx, "backsound-capture",
+      { channelCount: 2, channelCountMode: "explicit", channelInterpretation: "speakers" });
+    // Pulled through a silent output: the device's speakers stay quiet.
+    const silent = mic.ctx.createGain();
+    silent.gain.value = 0;
+    mic.ctx.createMediaStreamSource(mic.stream).connect(node).connect(silent).connect(mic.ctx.destination);
+    const ws = new WebSocket("wss://" + location.host + "/api/mic");
+    ws.binaryType = "arraybuffer";
+    mic.ws = ws;
+    ws.onopen = () => { mic.starting = false; mic.running = true; renderMic(); };
+    ws.onclose = () => micStop(mic.running ? "page.mic_ended" : "page.mic_refused");
+    node.port.onmessage = (e) => {
+      mic.level = Math.max(e.data.peak, mic.level * 0.8);
+      $("mic-meter").style.width = Math.round(mic.level * 100) + "%";
+      if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < MIC_MAX_QUEUED) ws.send(e.data.pcm);
+    };
+  } catch (err) {
+    if (err && err.name === "NotAllowedError") micStop("page.mic_denied");
+    else if (err && err.message) micStop("page.mic_unavailable_detail", err.message);
+    else micStop("page.mic_unavailable");
+  }
+}
+
+// Ends the sending; what ended it, if anything, is said (a key and its
+// arguments).
+function micStop(...message) {
+  if (mic.ws) {
+    mic.ws.onclose = null;
+    mic.ws.close(1000);
+  }
+  if (mic.stream) mic.stream.getTracks().forEach((track) => track.stop());
+  if (mic.ctx) mic.ctx.close();
+  mic.ws = mic.stream = mic.ctx = null;
+  mic.running = mic.starting = false;
+  mic.level = 0;
+  mic.message = message;
+  $("mic-meter").style.width = "0";
+  renderMic();
+}
+
+function markCurrent() {
+  const current = loaded() ? status.path : null;
+  for (const b of document.querySelectorAll(".file")) {
+    const is = b.dataset.path === current;
+    b.setAttribute("aria-current", String(is));
+    b.querySelector(".mark").innerHTML = is ? '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      (status.state === "playing" ? ICON_PLAY : ICON_PAUSE) + "</svg>" : "";
+  }
+}
+
+function renderList() {
+  const q = $("filter").value.trim().toLowerCase();
+  const list = $("list");
+  list.textContent = "";
+  let shown = 0;
+  library.tracks.forEach((track, i) => {
+    if (q && !(track.t + " " + track.s).toLowerCase().includes(q)) return;
+    shown++;
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.className = "file";
+    b.dataset.index = i;
+    b.dataset.path = track.p;
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    const text = document.createElement("span");
+    const title = document.createElement("span");
+    title.className = "t";
+    title.textContent = track.t;
+    if (track.u) {
+      const usb = document.createElement("span");
+      usb.className = "usb";
+      usb.textContent = "USB";
+      title.append(usb);
+    }
+    const sub = document.createElement("span");
+    sub.className = "s";
+    sub.textContent = track.s;
+    text.append(title, sub);
+    const d = document.createElement("span");
+    d.className = "d";
+    d.textContent = track.d ? fmt(track.d) : "";
+    b.append(mark, text, d);
+    li.append(b);
+    list.append(li);
+  });
+  $("count").textContent = library.tracks.length ? "(" + library.tracks.length + ")" : "";
+  $("empty").hidden = library.tracks.length > 0;
+  if (library.tracks.length && !shown) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = t("page.no_match");
+    list.append(li);
+  }
+  markCurrent();
+}
+
+// One request at a time; a call during one asks for another after it.
+let libraryLoading = false;
+let libraryAgain = false;
+async function loadLibrary() {
+  if (libraryLoading) {
+    libraryAgain = true;
+    return;
+  }
+  libraryLoading = true;
+  do {
+    libraryAgain = false;
+    try {
+      const r = await fetch("/api/library");
+      if (r.ok) {
+        library = await r.json();
+        renderList();
+        renderStatus();
+      }
+    } catch (e) { /* the connection state says it */ }
+  } while (libraryAgain);
+  libraryLoading = false;
+}
+
+function connect() {
+  const events = new EventSource("/api/events");
+  events.onopen = () => {
+    $("link").classList.add("on");
+    say($("link-text"), "page.connected");
+    loadLibrary();
+  };
+  events.onmessage = (e) => {
+    const previous = status ? status.path : null;
+    status = JSON.parse(e.data);
+    statusAt = performance.now();
+    if (status.path && status.path !== previous && trackOf(status.path) < 0) loadLibrary();
+    if (!strings || status.lang !== strings.lang) loadStrings();
+    renderStatus();
+  };
+  events.onerror = () => {
+    $("link").classList.remove("on");
+    say($("link-text"), "page.reconnecting");
+  };
+}
+
+$("toggle").onclick = () => post("toggle");
+$("stop").onclick = () => post("stop");
+$("prev").onclick = () => post("skip", "d=-1");
+$("next").onclick = () => post("skip", "d=1");
+$("back").onclick = () => post("seek", "ms=" + -1000 * jumpSeconds(false));
+$("fwd").onclick = () => post("seek", "ms=" + 1000 * jumpSeconds(true));
+$("refresh").onclick = loadLibrary;
+$("filter").oninput = renderList;
+
+$("list").onclick = async (e) => {
+  const b = e.target.closest(".file");
+  if (!b) return;
+  if (loaded() && b.dataset.path === status.path) {
+    if (status.state === "paused") post("toggle");
+    return;
+  }
+  if (await post("play", "i=" + b.dataset.index + "&v=" + library.version) === 409) loadLibrary();
+};
+
+const seek = $("seek");
+seek.oninput = () => {
+  seeking = true;
+  fill(seek);
+  $("pos").textContent = fmt(seek.value / 1000 * status.duration_ms);
+};
+seek.onchange = () => {
+  const target = seek.value / 1000 * status.duration_ms;
+  post("seek", "ms=" + Math.round(target - position()));
+  seeking = false;
+};
+
+const volume = $("volume");
+volume.oninput = () => {
+  volumeHeld = true;
+  fill(volume);
+  $("volume-out").textContent = t("page.percent", volume.value);
+  clearTimeout(volumeTimer);
+  volumeTimer = setTimeout(() => post("volume", "v=" + volume.value), 120);
+};
+volume.onchange = () => {
+  clearTimeout(volumeTimer);
+  post("volume", "v=" + volume.value).finally(() => { volumeHeld = false; });
+};
+
+for (const b of document.querySelectorAll("[data-repeat]"))
+  b.onclick = () => post("repeat", "r=" + b.dataset.repeat);
+
+function renderMicFold() {
+  $("mic-toggle").setAttribute("aria-expanded", String(micOpen));
+  $("mic-body").hidden = !micOpen;
+  $("mic-brief").hidden = micOpen;
+}
+$("mic-toggle").onclick = () => {
+  micOpen = !micOpen;
+  try { localStorage.setItem(MIC_FOLD_KEY, micOpen ? "open" : "closed"); } catch (e) { /* kept for this visit */ }
+  renderMicFold();
+};
+renderMicFold();
+$("mic-send").onclick = () => (mic.running ? micStop() : micStart());
+$("mic-device").onchange = () => {
+  if (!mic.running) return;
+  micStop();
+  micStart();
+};
+if (navigator.mediaDevices) navigator.mediaDevices.addEventListener("devicechange", listDevices);
+$("mic-mute").onclick = () => post("mic_mute", "m=" + (status && status.mic_muted ? 0 : 1));
+const micVolume = $("mic-volume");
+micVolume.oninput = () => {
+  micVolumeHeld = true;
+  fill(micVolume);
+  $("mic-volume-out").textContent = t("page.percent", micVolume.value);
+  clearTimeout(micVolumeTimer);
+  micVolumeTimer = setTimeout(() => post("mic_volume", "v=" + micVolume.value), 120);
+};
+micVolume.onchange = () => {
+  clearTimeout(micVolumeTimer);
+  post("mic_volume", "v=" + micVolume.value).finally(() => { micVolumeHeld = false; });
+};
+
+// Files added from this device, sent one at a time. The console keeps
+// what it received only once the whole file arrived and is audio it plays.
+const uploads = [];        // the rows of the list, in order
+let uploading = null;      // the row being sent
+const FOLDER_DEPTH = 4;    // LIBRARY_MAX_DEPTH: the console looks no deeper
+const UPLOAD_ERRORS = {
+  400: "page.upload_bad_name",
+  413: "page.upload_too_big",
+  415: "page.upload_not_audio",
+  503: "page.upload_busy",
+  507: "page.upload_no_space",
+};
+const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
+
+// The extensions of common/audio.c.
+const isAudio = (name) => /\.(mp3|mp2|aac|m4a|flac|ogg|oga|opus|wav)$/i.test(name);
+
+function paintUpload(u) {
+  u.state.textContent = t(u.key, ...u.args);
+  u.li.dataset.state = !u.ended ? "" : u.failed ? "failed" : "done";
+  u.bar.hidden = u.ended || !u.file;
+  u.cancel.setAttribute("aria-label", t(u.ended ? "page.upload_dismiss" : "page.upload_cancel"));
+}
+
+function setUpload(u, key, ...args) {
+  u.key = key;
+  u.args = args;
+  paintUpload(u);
+}
+
+function endUpload(u, failed, key, ...args) {
+  u.ended = true;
+  u.failed = failed;
+  setUpload(u, key, ...args);
+}
+
+// A row; its file is null when it was refused before sending.
+function uploadRow(name, file) {
+  const u = { name, file, key: "page.upload_waiting", args: [], ended: false, failed: false, xhr: null };
+  u.li = document.createElement("li");
+  u.li.className = "up";
+  const title = document.createElement("span");
+  title.className = "up-name";
+  title.textContent = name;
+  u.cancel = document.createElement("button");
+  u.cancel.className = "up-x";
+  u.cancel.innerHTML = ICON_CLOSE;
+  u.cancel.onclick = () => removeUpload(u);
+  u.bar = document.createElement("progress");
+  u.bar.max = 100;
+  u.bar.value = 0;
+  u.bar.setAttribute("aria-label", name);
+  u.state = document.createElement("span");
+  u.state.className = "up-state";
+  u.li.append(title, u.cancel, u.bar, u.state);
+  uploads.push(u);
+  $("uploads").append(u.li);
+  $("uploads").hidden = false;
+  paintUpload(u);
+  return u;
+}
+
+// Cancelling the row being sent breaks its connection: the console then
+// deletes what it received.
+function removeUpload(u) {
+  if (u.xhr) u.xhr.abort();
+  uploads.splice(uploads.indexOf(u), 1);
+  u.li.remove();
+  $("uploads").hidden = !uploads.length;
+}
+
+// found: { name, file } for a file, { name, folder: true } for a dropped
+// folder without audio files.
+function queueUploads(found) {
+  // A new batch clears the rows of the last one once it is over.
+  if (!uploads.some((u) => !u.ended)) [...uploads].forEach(removeUpload);
+  for (const f of found) {
+    if (f.folder) endUpload(uploadRow(f.name, null), true, "page.upload_no_audio");
+    else if (!isAudio(f.name)) endUpload(uploadRow(f.name, null), true, "page.upload_not_audio");
+    else uploadRow(f.name, f.file);
+  }
+  sendUploads();
+}
+
+async function sendUploads() {
+  if (uploading) return;
+  for (;;) {
+    uploading = uploads.find((u) => !u.ended && u.file);
+    if (!uploading) return;
+    await sendUpload(uploading);
+  }
+}
+
+// Composed accents, as typed on the console: macOS gives names decomposed.
+const uploadName = (u) => u.name.normalize("NFC");
+
+async function sendUpload(u) {
+  const name = encodeURIComponent(uploadName(u));
+  setUpload(u, "page.upload_sending", 0);
+  // Asked first: a refusal comes before the file is sent.
+  let code;
+  try {
+    code = await post("upload_check", "name=" + name + "&size=" + u.file.size);
+  } catch (e) {
+    code = 0;
+  }
+  if (!uploads.includes(u)) return;
+  if (code !== 204) return endUpload(u, true, UPLOAD_ERRORS[code] || "page.upload_failed");
+  const answer = await new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    u.xhr = xhr;
+    xhr.open("POST", "/api/upload?name=" + name);
+    xhr.setRequestHeader("X-BackSound", "1");
+    xhr.upload.onprogress = (e) => {
+      if (!e.lengthComputable) return;
+      const p = Math.floor(e.loaded / e.total * 100);
+      u.bar.value = p;
+      setUpload(u, "page.upload_sending", p);
+    };
+    // The console writes the file out and reads it before it answers.
+    xhr.upload.onload = () => {
+      u.bar.value = 100;
+      setUpload(u, "page.upload_saving");
+    };
+    xhr.onload = () => resolve({ code: xhr.status, body: xhr.responseText });
+    xhr.onerror = () => resolve({ code: 0 });
+    xhr.onabort = () => resolve(null);
+    xhr.send(u.file);
+  });
+  u.xhr = null;
+  if (!answer) return; // cancelled: its row is gone
+  if (answer.code !== 201) return endUpload(u, true, UPLOAD_ERRORS[answer.code] || "page.upload_failed");
+  let saved = uploadName(u);
+  try {
+    saved = JSON.parse(answer.body).name;
+  } catch (e) { /* kept under the name sent */ }
+  if (saved === uploadName(u)) endUpload(u, false, "page.upload_done");
+  else endUpload(u, false, "page.upload_renamed", saved);
+  loadLibrary();
+}
+
+// The files of a dropped folder and of its folders, audio files only; hidden
+// files (macOS "._" companions among them) are left out.
+async function folderFiles(dir, depth, found) {
+  const reader = dir.createReader();
+  for (;;) {
+    const batch = await new Promise((ok, ko) => reader.readEntries(ok, ko));
+    if (!batch.length) return;
+    for (const entry of batch) {
+      if (entry.name.startsWith(".")) continue;
+      if (entry.isDirectory && depth < FOLDER_DEPTH) await folderFiles(entry, depth + 1, found);
+      else if (entry.isFile && isAudio(entry.name)) {
+        try {
+          found.push({ name: entry.name, file: await new Promise((ok, ko) => entry.file(ok, ko)) });
+        } catch (e) { /* unreadable: left out */ }
+      }
+    }
+  }
+}
+
+async function droppedFiles(entries, files) {
+  const found = [];
+  for (const [i, entry] of entries.entries()) {
+    if (!entry || entry.isFile) {
+      found.push({ name: files[i].name, file: files[i] });
+      continue;
+    }
+    const before = found.length;
+    try {
+      await folderFiles(entry, 1, found);
+    } catch (e) { /* unreadable: what was read is kept */ }
+    if (found.length === before) found.push({ name: entry.name, folder: true });
+  }
+  return found;
+}
+
+$("add").onclick = () => $("pick").click();
+$("pick").onchange = () => {
+  queueUploads([...$("pick").files].map((file) => ({ name: file.name, file })));
+  $("pick").value = "";
+};
+
+// Dragged files show where they go; the page ignores dragged text.
+let dragDepth = 0;
+const carriesFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+function showDrop(on) {
+  if (!on) dragDepth = 0;
+  if ($("drop").hidden !== on) return;
+  $("drop").hidden = !on;
+  // A drag given up outside the page may end without a dragleave; the
+  // pointer, which stays still to the page while it drags, moves again.
+  if (on) window.addEventListener("pointermove", () => showDrop(false), { once: true });
+}
+window.addEventListener("dragenter", (e) => {
+  if (!carriesFiles(e)) return;
+  e.preventDefault();
+  dragDepth++;
+  showDrop(true);
+});
+window.addEventListener("dragover", (e) => {
+  if (!carriesFiles(e)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "copy";
+});
+window.addEventListener("dragleave", (e) => {
+  if (carriesFiles(e) && --dragDepth <= 0) showDrop(false);
+});
+window.addEventListener("drop", (e) => {
+  if (!carriesFiles(e)) return;
+  e.preventDefault();
+  showDrop(false);
+  // Read now: the drop's items are gone once this handler returns.
+  const files = [...e.dataTransfer.files];
+  const items = [...e.dataTransfer.items].filter((item) => item.kind === "file");
+  const entries = items.length === files.length ? items.map((item) => item.webkitGetAsEntry && item.webkitGetAsEntry()) : files.map(() => null);
+  droppedFiles(entries, files).then(queueUploads);
+});
+// Leaving the page would cut the sending short.
+window.addEventListener("beforeunload", (e) => {
+  if (!uploads.some((u) => !u.ended && u.file)) return;
+  e.preventDefault();
+  e.returnValue = ""; // browsers that ask only when it is set
+});
+
+// The position moves between the console's updates, only while playing
+// and while the page is shown.
+let frame = 0;
+function tick() {
+  frame = 0;
+  if (!status || status.state !== "playing" || document.hidden) return;
+  renderTime();
+  frame = requestAnimationFrame(tick);
+}
+function animate() {
+  if (!frame) frame = requestAnimationFrame(tick);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  loadLibrary();
+  animate();
+});
+translatePage();
+renderStatus();
+listDevicesIfSecure();
+connect();
+</script>
+</body>
+</html>
