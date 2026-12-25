@@ -14,7 +14,9 @@ quick menu like the system's own players.
   with the title and the position
 - Files from `/data/BackSound` or from a `BackSound` folder on a USB drive
 - A remote control page for a phone or a computer on the same network,
-  which can also add files
+  which can also add files; an Android app,
+  [BackSound Companion](https://github.com/Mikadolebg/BackSound-companion),
+  finds the console and opens it
 - A computer's microphone, sent from that page and heard on the console,
   even during a game
 - 15 languages: English, French, German, Dutch, Spanish, Italian,
@@ -69,6 +71,15 @@ To hear a computer's microphone on the console, also turn on
 **Settings → Computer microphone**, open `https://<console address>:8080`
 on that computer, accept the browser's warning about the console's
 certificate and press **Start the microphone**.
+
+### BackSound Companion, the Android app
+
+[BackSound Companion](https://github.com/Mikadolebg/BackSound-companion)
+finds the consoles of the network whose remote control is on, shows them by
+name and opens the one chosen, without an address to type. It also sends the
+device's microphone or its own sound to the console, and goes on when the app
+is left. Its APK is in
+[its latest release](https://github.com/Mikadolebg/BackSound-companion/releases/latest).
 
 ## How it works
 
